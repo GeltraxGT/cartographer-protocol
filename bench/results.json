@@ -1,0 +1,156 @@
+{
+  "scenarios": [
+    {
+      "cartographer": {
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "phantom": 0.0,
+        "probes": 0.0
+      },
+      "churn": 0.0,
+      "explorer_budget": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "static": {
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "phantom": 0.0,
+        "probes": 0
+      },
+      "ticks": 200
+    },
+    {
+      "cartographer": {
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "phantom": 0.0,
+        "probes": 26.6
+      },
+      "churn": 0.0,
+      "explorer_budget": 2,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "static": {
+        "accuracy": 1.0,
+        "coverage": 1.0,
+        "phantom": 0.0,
+        "probes": 0
+      },
+      "ticks": 200
+    },
+    {
+      "cartographer": {
+        "accuracy": 0.9276,
+        "coverage": 0.9932,
+        "phantom": 4.4,
+        "probes": 0.0
+      },
+      "churn": 0.02,
+      "explorer_budget": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "static": {
+        "accuracy": 0.86,
+        "coverage": 0.872,
+        "phantom": 4.6,
+        "probes": 0
+      },
+      "ticks": 200
+    },
+    {
+      "cartographer": {
+        "accuracy": 0.9802,
+        "coverage": 0.9932,
+        "phantom": 1.0,
+        "probes": 32.8
+      },
+      "churn": 0.02,
+      "explorer_budget": 2,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "static": {
+        "accuracy": 0.86,
+        "coverage": 0.872,
+        "phantom": 4.6,
+        "probes": 0
+      },
+      "ticks": 200
+    },
+    {
+      "cartographer": {
+        "accuracy": 0.7993,
+        "coverage": 0.9804,
+        "phantom": 14.8,
+        "probes": 0.0
+      },
+      "churn": 0.08,
+      "explorer_budget": 0,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "static": {
+        "accuracy": 0.6067,
+        "coverage": 0.5813,
+        "phantom": 12.8,
+        "probes": 0
+      },
+      "ticks": 200
+    },
+    {
+      "cartographer": {
+        "accuracy": 0.9623,
+        "coverage": 0.9804,
+        "phantom": 1.8,
+        "probes": 42.8
+      },
+      "churn": 0.08,
+      "explorer_budget": 2,
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "static": {
+        "accuracy": 0.6067,
+        "coverage": 0.5813,
+        "phantom": 12.8,
+        "probes": 0
+      },
+      "ticks": 200
+    }
+  ],
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "ticks": 200
+}
