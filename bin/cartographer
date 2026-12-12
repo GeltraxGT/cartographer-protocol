@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Cartographer Protocol CLI.
+
+Subcommands:
+  demo   simulate with defaults; print cartographer vs static summary
+  bench  delegate to bench/bench.py (writes bench/results.json)
+  map    print snapshot JSON of a short direct Territory/ApiMap walk
+
+Exit codes: 0 success, 2 usage error, 1 runtime / core-absent refusal.
+Works from a fresh clone: repo root is resolved from this script's
+location and inserted into sys.path.
+"""
+
+import json
+import os
+import sys
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
+
+USAGE = """usage: cartographer <demo|bench|map>
+
+  demo   run the default simulation and print cartographer vs static
+  bench  run the benchmark scenarios and write bench/results.json
+  map    print a JSON snapshot of a short map-building walk
+"""
+
+
+def _load_core():
+    try:
+        from cartographer import core
+    except Exception as exc:
+        print(
+            "cartographer: core is not available (%s: %s); refusing to "
+            "fabricate output" % (type(exc).__name__, exc),
+            file=sys.stderr,
+        )
+        return None
+    return core
+
+
+def cmd_demo():
+    core = _load_core()
+    if core is None:
+        return 1
+    result = core.simulate()
+    params = result["params"]
+    c = result["cartographer"]
+    s = result["static"]
+    print("Cartographer Protocol demo "
+          "(seed=%s ticks=%s churn=%s explorer_budget=%s)"
+          % (params.get("seed"), params.get("ticks"),
+             params.get("churn"), params.get("explorer_budget")))
+    print("%-14s %10s %10s %10s %10s"
+          % ("map", "coverage", "accuracy", "phantom", "probes"))
+    print("%-14s %10.4f %10.4f %10s %10s"
+          % ("cartographer", c["coverage"], c["accuracy"],
+             c["phantom"], c["probes"]))
+    print("%-14s %10.4f %10.4f %10s %10s"
+          % ("static docs", s["coverage"], s["accuracy"],
+             s["phantom"], 0))
+    print("cartographer: mapped=%s unknown=%s stale=%s"
+          % (c["mapped"], c["unknown"], c["stale"]))
+    return 0
+
+
+def cmd_bench():
+    bench_dir = os.path.join(REPO_ROOT, "bench")
+    if bench_dir not in sys.path:
+        sys.path.insert(0, bench_dir)
+    try:
+        import bench as bench_module
+    except Exception as exc:
+        print("cartographer: bench module unavailable (%s: %s)"
+              % (type(exc).__name__, exc), file=sys.stderr)
+        return 1
+    return bench_module.main()
+
+
+def cmd_map():
+    core = _load_core()
+    if core is None:
+        return 1
+    # Short direct walk: a small territory, observe a few endpoints so
+    # link hints mark unknown territory, then let the explorer probe.
+    endpoints = [
+        core.Endpoint("/r%d" % i,
+                      links=("/r%d" % ((i + 1) % 8), "/r%d" % ((i + 3) % 8)))
+        for i in range(8)
+    ]
+    territory = core.Territory(endpoints)
+    api_map = core.ApiMap()
+    tick = 0
+    for ep in endpoints[:3]:
+        api_map.observe(ep, tick)
+        tick += 1
+    explorer = core.Explorer(budget=2)
+    for _ in range(3):
+        for path in explorer.choose(api_map, tick):
+            api_map.probe_result(path, territory.endpoints.get(path), tick)
+        tick += 1
+    print(json.dumps(api_map.snapshot(tick), sort_keys=True, indent=2))
+    return 0
+
+
+def main(argv):
+    if len(argv) != 2 or argv[1] not in ("demo", "bench", "map"):
+        print(USAGE, file=sys.stderr)
+        return 2
+    command = argv[1]
+    if command == "demo":
+        return cmd_demo()
+    if command == "bench":
+        return cmd_bench()
+    return cmd_map()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
